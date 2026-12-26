@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VrsFlow Dashboard — Audited Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        :root {
+      --background: #f1f5f9;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #64748b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .concept-canvas {
+      --c-bg: #f6f8fb;
+      --c-surface: #ffffff;
+      --c-subtle: #f1f5f9;
+      --c-border: rgba(15, 23, 42, 0.08);
+      --c-border-strong: rgba(15, 23, 42, 0.14);
+      --c-text: #0f172a;
+      --c-secondary: #475569;
+      --c-muted: #64748b;
+      --c-accent: #2563eb;
+      --c-accent-soft: rgba(37, 99, 235, 0.10);
+      --c-emerald: #059669;
+      --c-emerald-soft: rgba(5, 150, 105, 0.10);
+      --c-amber: #d97706;
+      --c-amber-soft: rgba(217, 119, 6, 0.11);
+      --c-rose: #e11d48;
+      --c-rose-soft: rgba(225, 29, 72, 0.10);
+      --c-violet: #7c3aed;
+      --c-violet-soft: rgba(124, 58, 237, 0.10);
+      --c-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --c-shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.16);
+      background: var(--c-bg);
+      color: var(--c-text);
+      font-family: system-ui, -apple-system, "IBM Plex Sans Thai", "Inter", "Leelawadee UI", sans-serif;
+      transition: background-color 200ms ease, color 200ms ease;
+      overflow-x: hidden;
+      min-width: 0;
+    }
+
+    .concept-canvas.is-dark {
+      --c-bg: #0b1120;
+      --c-surface: #111827;
+      --c-subtle: #1e293b;
+      --c-border: rgba(148, 163, 184, 0.14);
+      --c-border-strong: rgba(148, 163, 184, 0.24);
+      --c-text: #f8fafc;
+      --c-secondary: #cbd5e1;
+      --c-muted: #94a3b8;
+      --c-accent: #60a5fa;
+      --c-accent-soft: rgba(59, 130, 246, 0.18);
+      --c-emerald: #34d399;
+      --c-emerald-soft: rgba(16, 185, 129, 0.16);
+      --c-amber: #fbbf24;
+      --c-amber-soft: rgba(245, 158, 11, 0.16);
+      --c-rose: #fb7185;
+      --c-rose-soft: rgba(244, 63, 94, 0.16);
+      --c-violet: #a78bfa;
+      --c-violet-soft: rgba(139, 92, 246, 0.18);
+      --c-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -12px rgba(0, 0, 0, 0.5);
+      --c-shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .bento-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 18px;
+      box-shadow: var(--c-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .bento-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .seg-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--c-subtle);
+      border: 1px solid var(--c-border);
+      max-width: 100%;
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-secondary);
+      transition: all 140ms ease;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--c-surface);
+      color: var(--c-text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Responsive Schedule Filter: Desktop horizontal tabs / Mobile VrsFilterTabGroup dropdown */
+    .sched-filter-desktop { display: inline-flex; }
+    .sched-filter-mobile { display: none; position: relative; width: 100%; }
+
+    .sched-dropdown-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--c-border-strong);
+      background: var(--c-subtle);
+      color: var(--c-text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .sched-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border-strong);
+      box-shadow: var(--c-shadow-pop);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sched-dropdown-menu.hidden { display: none; }
+
+    .sched-dropdown-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--c-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: start;
+    }
+
+    .sched-dropdown-item.active {
+      background: var(--c-accent-soft);
+      color: var(--c-accent);
+    }
+
+    .ack-btn {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .ack-btn:active { transform: scale(0.96); }
+
+    /* Real narrow mobile screens (< 640px) */
+    @media (max-width: 639.98px) {
+      .sched-filter-desktop { display: none !important; }
+      .sched-filter-mobile { display: block !important; }
+      .seg-pair { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .header-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .header-actions .btn-primary-add { grid-column: 1 / -1; order: -1; min-height: 44px; }
+    }
+
+    /* Simulated Mobile 390px frame mode (works on desktop preview too) */
+    .viewport-mobile {
+      width: 390px !important;
+      max-width: 100%;
+      margin: 0 auto;
+      border-radius: 30px;
+      border: 1px solid var(--c-border-strong);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      padding: 16px !important;
+    }
+    .viewport-mobile .bento-main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .viewport-mobile .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .viewport-mobile .header-bar { flex-direction: column; align-items: stretch !important; }
+    .viewport-mobile .header-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .viewport-mobile .header-actions .btn-primary-add { grid-column: 1 / -1; order: -1; min-height: 44px; }
+    .viewport-mobile .schedule-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .viewport-mobile .sched-filter-desktop { display: none !important; }
+    .viewport-mobile .sched-filter-mobile { display: block !important; }
+    .viewport-mobile .seg-pair { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .viewport-mobile .pipeline-legend { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .viewport-mobile .pipeline-legend > :last-child { grid-column: 1 / -1; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-2 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-3">
+    <!-- Top Preview Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xs font-bold tracking-wide uppercase px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Audited</span>
+        <span class="text-sm font-semibold truncate">VrsFlow Dashboard — เวอร์ชันออดิทสมบูรณ์</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button id="btnDesktop" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Desktop</button>
+          <button id="btnMobile" type="button" class="px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]">Mobile 390px</button>
+        </div>
+        <button id="btnTheme" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold">
+          ธีม: สว่าง
+        </button>
+      </div>
+    </div>
+
+    <!-- Simulated App Surface -->
+    <div id="canvas" class="concept-canvas rounded-2xl p-4 sm:p-6 space-y-5 border border-[var(--border)]">
+      <!-- 1. Executive Greeting & Command Bar -->
+      <header class="header-bar flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 text-xs font-medium" style="color:var(--c-muted);">
+            <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:var(--c-emerald);"></span>
+            <span>วันเสาร์ที่ 26 ธันวาคม 2026</span>
+            <span>·</span>
+            <span>อัปเดตสด</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" style="color:var(--c-text);">ภาพรวมศูนย์ปฏิบัติการ</h1>
+        </div>
+        <div class="header-actions flex flex-wrap items-center gap-2">
+          <button type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-center" style="background:var(--c-surface);border:1px solid var(--c-border-strong);color:var(--c-text);">
+            ความพร้อมก่อนเดินทาง
+          </button>
+          <button type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-center" style="background:var(--c-surface);border:1px solid var(--c-border-strong);color:var(--c-text);">
+            ปฏิทินนัดหมาย
+          </button>
+          <button type="button" class="btn-primary-add px-4 py-2.5 rounded-xl text-xs font-semibold text-white transition text-center" style="background:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,0.28);">
+            + เพิ่มคนงานใหม่
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. Crisp 4-KPI Strip -->
+      <section class="kpi-strip grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bento-card p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold truncate" style="color:var(--c-muted);">กำลังดำเนินการ</span>
+            <span class="bento-pill" style="background:var(--c-accent-soft);color:var(--c-accent);">+18</span>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold tabular tracking-tight">248</div>
+            <div class="text-xs mt-0.5 truncate" style="color:var(--c-muted);">พร้อมบิน 34 · วีซ่า 62</div>
+          </div>
+        </div>
+
+        <div class="bento-card p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold truncate" style="color:var(--c-muted);">เดินทางแล้ว</span>
+            <span class="bento-pill" style="background:var(--c-emerald-soft);color:var(--c-emerald);">↑ 12%</span>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold tabular tracking-tight">1,142</div>
+            <div class="text-xs mt-0.5 truncate" style="color:var(--c-muted);">ธ.ค. เดินทาง 46 คน</div>
+          </div>
+        </div>
+
+        <div class="bento-card p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold truncate" style="color:var(--c-muted);">พาสปอร์ตใกล้หมด</span>
+            <span class="bento-pill" style="background:var(--c-rose-soft);color:var(--c-rose);">30 วัน</span>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold tabular tracking-tight" style="color:var(--c-rose);">333</div>
+            <div class="text-xs mt-0.5 truncate" style="color:var(--c-muted);">ต้องตรวจสอบต่ออายุ</div>
+          </div>
+        </div>
+
+        <div class="bento-card p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold truncate" style="color:var(--c-muted);">ตรวจโรคพรุ่งนี้</span>
+            <span class="bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">27 ธ.ค.</span>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold tabular tracking-tight">6</div>
+            <div class="text-xs mt-0.5 truncate" style="color:var(--c-muted);">คลินิก 2 แห่ง · จัดรถแล้ว</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Asymmetric Bento Core: Pipeline & Analytics (Left 7) + Action Center (Right 5) -->
+      <section class="bento-main-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Left 7 cols -->
+        <div class="lg:col-span-7 bento-card p-4 sm:p-5 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm font-bold">สถานะคนงานทั้งระบบ (Worker Pipeline)</h2>
+                <p class="text-xs" style="color:var(--c-muted);">สัดส่วนคนงานที่อยู่ในกระบวนการ 248 คน</p>
+              </div>
+              <span class="text-xs font-semibold shrink-0" style="color:var(--c-accent);">ดูทั้งหมด →</span>
+            </div>
+
+            <div class="h-3 w-full rounded-full overflow-hidden flex gap-0.5" style="background:var(--c-subtle);">
+              <div style="width:28%;background:#3b82f6;" title="ลงทะเบียน: 70 คน"></div>
+              <div style="width:22%;background:#06b6d4;" title="เอกสาร/ตรวจโรค: 54 คน"></div>
+              <div style="width:25%;background:#8b5cf6;" title="ยื่นวีซ่า/อบรม: 62 คน"></div>
+              <div style="width:14%;background:#f59e0b;" title="พร้อมบิน: 34 คน"></div>
+              <div style="width:11%;background:#10b981;" title="บินสัปดาห์นี้: 28 คน"></div>
+            </div>
+
+            <div class="pipeline-legend grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl" style="background:var(--c-subtle);">
+                <div class="flex items-center gap-1.5" style="color:var(--c-muted);"><span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>ลงทะเบียน</div>
+                <div class="text-sm font-bold tabular mt-0.5">70</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background:var(--c-subtle);">
+                <div class="flex items-center gap-1.5" style="color:var(--c-muted);"><span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>เอกสาร/โรค</div>
+                <div class="text-sm font-bold tabular mt-0.5">54</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background:var(--c-subtle);">
+                <div class="flex items-center gap-1.5" style="color:var(--c-muted);"><span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span>วีซ่า/อบรม</div>
+                <div class="text-sm font-bold tabular mt-0.5">62</div>
+              </div>
+              <div class="p-2.5 rounded-xl" style="background:var(--c-subtle);">
+                <div class="flex items-center gap-1.5" style="color:var(--c-muted);"><span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>พร้อมบิน</div>
+                <div class="text-sm font-bold tabular mt-0.5">34</div>
+              </div>
+              <div class="p-2.5 rounded-xl col-span-2 sm:col-span-1" style="background:var(--c-subtle);">
+                <div class="flex items-center gap-1.5" style="color:var(--c-muted);"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>บินสัปดาห์นี้</div>
+                <div class="text-sm font-bold tabular mt-0.5">28</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--c-border);"></div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h2 id="chartTitle" class="text-sm font-bold">แนวโน้มรับสมัคร & ผู้เดินทาง (6 เดือน)</h2>
+                <p id="chartSub" class="text-xs" style="color:var(--c-muted);">เปรียบเทียบลงทะเบียนใหม่กับผู้เดินทางรายเดือน</p>
+              </div>
+              <div class="seg-bar seg-pair">
+                <button type="button" data-chart="workers" class="chart-tab seg-btn active">รับสมัคร / บิน</button>
+                <button type="button" data-chart="loans" class="chart-tab seg-btn">สินเชื่อ (บาท)</button>
+              </div>
+            </div>
+            <div id="chartArea" class="w-full"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Unified Action Center -->
+        <div class="lg:col-span-5 bento-card p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold">รายการต้องติดตาม</h2>
+              <p class="text-xs" style="color:var(--c-muted);">เรียงตามความเร่งด่วนสูงสุด</p>
+            </div>
+            <div class="seg-bar seg-pair">
+              <button type="button" data-actiontab="passports" class="action-tab seg-btn active">พาสปอร์ต (333)</button>
+              <button type="button" data-actiontab="loans" class="action-tab seg-btn">เงินกู้คงค้าง</button>
+            </div>
+          </div>
+
+          <div id="panel-passports" class="space-y-2 flex-1">
+            <div class="p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer" style="background:var(--c-subtle);">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate">นายสุรศักดิ์ นิ่มพิศาล</div>
+                <div class="text-xs tabular truncate" style="color:var(--c-muted);">VR2000332 · PP AB 4783130</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="bento-pill" style="background:var(--c-rose-soft);color:var(--c-rose);">หมดอายุแล้ว</span>
+                <div class="text-xs tabular mt-0.5" style="color:var(--c-muted);">20/05/2005</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer" style="background:var(--c-subtle);">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate">นายสมปอง แสงศรี</div>
+                <div class="text-xs tabular truncate" style="color:var(--c-muted);">VR1200352 · PP O106163</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="bento-pill" style="background:var(--c-rose-soft);color:var(--c-rose);">หมดอายุแล้ว</span>
+                <div class="text-xs tabular mt-0.5" style="color:var(--c-muted);">01/01/2006</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer" style="background:var(--c-subtle);">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate">นายวีระศักดิ์ แก้วกลม</div>
+                <div class="text-xs tabular truncate" style="color:var(--c-muted);">VR2600814 · PP AC 882104</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">อีก 12 วัน</span>
+                <div class="text-xs tabular mt-0.5" style="color:var(--c-muted);">07/01/2027</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer" style="background:var(--c-subtle);">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate">นายธนพล ศรีสุข</div>
+                <div class="text-xs tabular truncate" style="color:var(--c-muted);">VR2600921 · PP AD 194022</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">อีก 24 วัน</span>
+                <div class="text-xs tabular mt-0.5" style="color:var(--c-muted);">19/01/2027</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-loans" class="space-y-2.5 flex-1 hidden">
+            <div class="p-3 rounded-xl space-y-2" style="background:var(--c-subtle);">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">นายจรูญ โป้บุญมา</div>
+                  <div class="text-xs tabular" style="color:var(--c-muted);">VR2601208 · ผ่อนแล้ว 2/12 งวด</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold tabular" style="color:var(--c-rose);">65,000 บ.</div>
+                  <div class="text-xs" style="color:var(--c-muted);">คงเหลือ</div>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--c-border);">
+                <div class="h-full rounded-full" style="width:17%;background:#2563eb;"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl space-y-2" style="background:var(--c-subtle);">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">นายประเสริฐ มั่นคง</div>
+                  <div class="text-xs tabular" style="color:var(--c-muted);">VR2601080 · ผ่อนแล้ว 5/12 งวด</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold tabular" style="color:var(--c-rose);">48,500 บ.</div>
+                  <div class="text-xs" style="color:var(--c-muted);">คงเหลือ</div>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--c-border);">
+                <div class="h-full rounded-full" style="width:42%;background:#2563eb;"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl space-y-2" style="background:var(--c-subtle);">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">นายอนุชา ใจดี</div>
+                  <div class="text-xs tabular" style="color:var(--c-muted);">VR2600944 · ผ่อนแล้ว 7/12 งวด</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold tabular" style="color:var(--c-rose);">32,000 บ.</div>
+                  <div class="text-xs" style="color:var(--c-muted);">คงเหลือ</div>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--c-border);">
+                <div class="h-full rounded-full" style="width:58%;background:#10b981;"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="actionFooterBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-center" style="border:1px solid var(--c-border-strong);color:var(--c-text);">
+            ดูพาสปอร์ตใกล้หมดทั้งหมด (333) →
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Operations Schedule Timeline (Audited: Zero Overflow on Mobile!) -->
+      <section class="bento-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold">กำหนดการและคิวนัดหมาย (7 วันข้างหน้า)</h2>
+            <p class="text-xs" style="color:var(--c-muted);">แตะป้าย “รอรับทราบ” เพื่อลองกดรับทราบได้เลย</p>
+          </div>
+
+          <!-- Desktop Horizontal Segmented Filter -->
+          <div class="seg-bar sched-filter-desktop">
+            <button type="button" data-sched="all" class="sched-tab seg-btn active">ทั้งหมด (14)</button>
+            <button type="button" data-sched="visa" class="sched-tab seg-btn">ยื่นวีซ่า (5)</button>
+            <button type="button" data-sched="train" class="sched-tab seg-btn">วันอบรม (4)</button>
+            <button type="button" data-sched="flight" class="sched-tab seg-btn">วันบิน (3)</button>
+            <button type="button" data-sched="lawyer" class="sched-tab seg-btn">ทนาย (2)</button>
+          </div>
+
+          <!-- Mobile VrsFilterTabGroup-style Dropdown (Zero Overflow!) -->
+          <div class="sched-filter-mobile">
+            <button id="schedDropdownBtn" type="button" class="sched-dropdown-btn" aria-expanded="false">
+              <span class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--c-accent);"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                <span id="schedDropdownLabel">ทั้งหมด (14)</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="schedDropdownMenu" class="sched-dropdown-menu hidden" role="menu">
+              <button type="button" data-sched="all" data-label="ทั้งหมด (14)" class="sched-dropdown-item active"><span>ทั้งหมด</span><span class="tabular">14</span></button>
+              <button type="button" data-sched="visa" data-label="ยื่นวีซ่า (5)" class="sched-dropdown-item"><span>ยื่นวีซ่า</span><span class="tabular">5</span></button>
+              <button type="button" data-sched="train" data-label="วันอบรม (4)" class="sched-dropdown-item"><span>วันอบรม</span><span class="tabular">4</span></button>
+              <button type="button" data-sched="flight" data-label="วันบิน (3)" class="sched-dropdown-item"><span>วันบิน</span><span class="tabular">3</span></button>
+              <button type="button" data-sched="lawyer" data-label="ทนาย (2)" class="sched-dropdown-item"><span>นัดทนาย</span><span class="tabular">2</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="scheduleGrid" class="schedule-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3">
+          <!-- Card 1: Visa -->
+          <div class="sched-card p-3.5 rounded-2xl space-y-2.5" data-cat="visa" data-total="5" data-acked="4" style="background:var(--c-subtle);border:1px solid var(--c-border);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                <span class="text-xs font-bold truncate">ยื่นวีซ่า · จ. 28 ธ.ค.</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="ack-summary bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">รับทราบ 4/5</span>
+                <button type="button" class="px-2 py-1 rounded-lg text-xs" style="background:var(--c-surface);border:1px solid var(--c-border-strong);" title="พิมพ์ชุดยื่นวีซ่า">🖨️</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601102 · นายสมชาย ใจดี</span>
+                <span style="color:var(--c-emerald);font-weight:600;white-space:nowrap;">✓ รับทราบ</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601119 · นายวิชัย ศรีทอง</span>
+                <button type="button" class="ack-btn" data-acked="0" style="background:var(--c-amber-soft);color:var(--c-amber);">รอรับทราบ</button>
+              </div>
+              <div class="text-center pt-0.5 font-semibold" style="color:var(--c-muted);">+ อีก 3 คน</div>
+            </div>
+          </div>
+
+          <!-- Card 2: Training -->
+          <div class="sched-card p-3.5 rounded-2xl space-y-2.5" data-cat="train" data-total="4" data-acked="4" style="background:var(--c-subtle);border:1px solid var(--c-border);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
+                <span class="text-xs font-bold truncate">วันอบรม · อ. 29 ธ.ค.</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="ack-summary bento-pill" style="background:var(--c-emerald-soft);color:var(--c-emerald);">ครบ 4/4</span>
+                <button type="button" class="px-2 py-1 rounded-lg text-xs" style="background:var(--c-surface);border:1px solid var(--c-border-strong);" title="พิมพ์รายชื่ออบรม">🖨️</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601080 · นายประเสริฐ มั่นคง</span>
+                <span style="color:var(--c-emerald);font-weight:600;white-space:nowrap;">✓ รับทราบ</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601208 · นายจรูญ โป้บุญมา</span>
+                <span style="color:var(--c-emerald);font-weight:600;white-space:nowrap;">✓ รับทราบ</span>
+              </div>
+              <div class="text-center pt-0.5 font-semibold" style="color:var(--c-muted);">+ อีก 2 คน</div>
+            </div>
+          </div>
+
+          <!-- Card 3: Flight -->
+          <div class="sched-card p-3.5 rounded-2xl space-y-2.5" data-cat="flight" data-total="3" data-acked="2" style="background:var(--c-subtle);border:1px solid var(--c-border);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="text-xs font-bold truncate">วันบิน · พ. 30 ธ.ค.</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="ack-summary bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">รับทราบ 2/3</span>
+                <button type="button" class="px-2 py-1 rounded-lg text-xs" style="background:var(--c-surface);border:1px solid var(--c-border-strong);" title="พิมพ์ยอดเงินกู้วันบิน">🖨️</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2600991 · นายกิตติพงษ์ แสงคำ</span>
+                <span style="color:var(--c-emerald);font-weight:600;white-space:nowrap;">✓ รับทราบ</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601014 · นายณัฐพล ดีมาก</span>
+                <button type="button" class="ack-btn" data-acked="0" style="background:var(--c-amber-soft);color:var(--c-amber);">รอรับทราบ</button>
+              </div>
+              <div class="text-center pt-0.5 font-semibold" style="color:var(--c-muted);">+ อีก 1 คน · BR202</div>
+            </div>
+          </div>
+
+          <!-- Card 4: Lawyer (Added during audit!) -->
+          <div class="sched-card p-3.5 rounded-2xl space-y-2.5" data-cat="lawyer" data-total="2" data-acked="1" style="background:var(--c-subtle);border:1px solid var(--c-border);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="text-xs font-bold truncate">นัดทนาย · จ. 28 ธ.ค.</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="ack-summary bento-pill" style="background:var(--c-amber-soft);color:var(--c-amber);">รับทราบ 1/2</span>
+                <button type="button" class="px-2 py-1 rounded-lg text-xs" style="background:var(--c-surface);border:1px solid var(--c-border-strong);" title="พิมพ์รายชื่อนัดทนาย">🖨️</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601150 · นายเอกชัย สุขใส</span>
+                <span style="color:var(--c-emerald);font-weight:600;white-space:nowrap;">✓ รับทราบ</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl" style="background:var(--c-surface);">
+                <span class="font-semibold truncate">VR2601188 · นายสุชาติ ทองดี</span>
+                <button type="button" class="ack-btn" data-acked="0" style="background:var(--c-amber-soft);color:var(--c-amber);">รอรับทราบ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const btnDesktop = document.getElementById('btnDesktop');
+    const btnMobile = document.getElementById('btnMobile');
+    const btnTheme = document.getElementById('btnTheme');
+    let isDark = false;
+
+    btnDesktop.addEventListener('click', () => {
+      canvas.classList.remove('viewport-mobile');
+      btnDesktop.className = 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]';
+      btnMobile.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]';
+    });
+    btnMobile.addEventListener('click', () => {
+      canvas.classList.add('viewport-mobile');
+      btnMobile.className = 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]';
+      btnDesktop.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]';
+    });
+    btnTheme.addEventListener('click', () => {
+      isDark = !isDark;
+      canvas.classList.toggle('is-dark', isDark);
+      btnTheme.textContent = isDark ? 'ธีม: มืด' : 'ธีม: สว่าง';
+    });
+
+    // Monthly Chart Switcher
+    const datasets = {
+      workers: {
+        title: 'แนวโน้มรับสมัคร & ผู้เดินทาง (6 เดือน)',
+        sub: 'เปรียบเทียบลงทะเบียนใหม่ (น้ำเงิน) กับผู้เดินทาง (เขียว)',
+        labels: ['ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+        a: [52, 68, 61, 74, 82, 69],
+        b: [38, 44, 49, 53, 60, 46],
+        colorA: '#3b82f6',
+        colorB: '#10b981',
+        unit: 'คน',
+        legendA: 'ลงทะเบียนใหม่',
+        legendB: 'เดินทางแล้ว'
+      },
+      loans: {
+        title: 'ภาพรวมสินเชื่อรายเดือน (ปล่อยกู้ vs ชำระคืน)',
+        sub: 'หน่วย: แสนบาท ย้อนหลัง 6 เดือน',
+        labels: ['ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+        a: [14.2, 18.5, 16.0, 21.4, 24.0, 19.5],
+        b: [11.8, 13.4, 15.2, 16.9, 18.8, 17.6],
+        colorA: '#8b5cf6',
+        colorB: '#10b981',
+        unit: 'แสน',
+        legendA: 'ปล่อยกู้ใหม่',
+        legendB: 'รับชำระคืน'
+      }
+    };
+
+    function renderChart(key) {
+      const d = datasets[key];
+      document.getElementById('chartTitle').textContent = d.title;
+      document.getElementById('chartSub').textContent = d.sub;
+      const max = Math.max(...d.a, ...d.b) * 1.15;
+      const bars = d.labels.map((lbl, i) => {
+        const hA = Math.round((d.a[i] / max) * 100);
+        const hB = Math.round((d.b[i] / max) * 100);
+        return `
+          <div class="flex flex-col items-center gap-1.5 flex-1 min-w-0">
+            <div class="w-full h-28 flex items-end justify-center gap-1 px-0.5">
+              <div class="w-3 sm:w-4 rounded-t-md transition-all duration-300" style="height:${hA}%;background:${d.colorA};" title="${d.legendA}: ${d.a[i]} ${d.unit}"></div>
+              <div class="w-3 sm:w-4 rounded-t-md transition-all duration-300" style="height:${hB}%;background:${d.colorB};" title="${d.legendB}: ${d.b[i]} ${d.unit}"></div>
+            </div>
+            <span class="text-xs font-medium" style="color:var(--c-muted);">${lbl}</span>
+          </div>`;
+      }).join('');
+      document.getElementById('chartArea').innerHTML = `
+        <div class="flex items-end justify-between gap-1.5 pt-2">${bars}</div>
+        <div class="flex items-center justify-end gap-4 mt-3 text-xs" style="color:var(--c-muted);">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${d.colorA};"></span>${d.legendA}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${d.colorB};"></span>${d.legendB}</span>
+        </div>`;
+    }
+    renderChart('workers');
+
+    document.querySelectorAll('.chart-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderChart(btn.dataset.chart);
+      });
+    });
+
+    // Action Center Tabs + Contextual Footer CTA
+    const footerBtn = document.getElementById('actionFooterBtn');
+    document.querySelectorAll('.action-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.action-tab').forEach(b => b.classList.toggle('active', b === btn));
+        const key = btn.dataset.actiontab;
+        document.getElementById('panel-passports').classList.toggle('hidden', key !== 'passports');
+        document.getElementById('panel-loans').classList.toggle('hidden', key !== 'loans');
+        footerBtn.textContent = key === 'passports'
+          ? 'ดูพาสปอร์ตใกล้หมดทั้งหมด (333) →'
+          : 'เปิดหน้าจัดการเงินกู้ทั้งหมด →';
+      });
+    });
+
+    // Synchronized Schedule Filter (Desktop Tabs + Mobile Dropdown)
+    const ddBtn = document.getElementById('schedDropdownBtn');
+    const ddMenu = document.getElementById('schedDropdownMenu');
+    const ddLabel = document.getElementById('schedDropdownLabel');
+
+    function applyScheduleFilter(cat, label) {
+      document.querySelectorAll('.sched-tab').forEach(b => b.classList.toggle('active', b.dataset.sched === cat));
+      document.querySelectorAll('.sched-dropdown-item').forEach(i => i.classList.toggle('active', i.dataset.sched === cat));
+      if (label) ddLabel.textContent = label;
+      document.querySelectorAll('.sched-card').forEach(card => {
+        card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+      });
+    }
+
+    document.querySelectorAll('.sched-tab').forEach(btn => {
+      btn.addEventListener('click', () => applyScheduleFilter(btn.dataset.sched, btn.textContent));
+    });
+    ddBtn.addEventListener('click', () => {
+      const open = ddMenu.classList.toggle('hidden');
+      ddBtn.setAttribute('aria-expanded', String(!open));
+    });
+    document.querySelectorAll('.sched-dropdown-item').forEach(item => {
+      item.addEventListener('click', () => {
+        applyScheduleFilter(item.dataset.sched, item.dataset.label);
+        ddMenu.classList.add('hidden');
+        ddBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.sched-filter-mobile')) {
+        ddMenu.classList.add('hidden');
+        ddBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Interactive Acknowledgment Toggle inside Schedule Cards
+    document.querySelectorAll('.ack-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.sched-card');
+        const wasAcked = btn.dataset.acked === '1';
+        const nowAcked = !wasAcked;
+        btn.dataset.acked = nowAcked ? '1' : '0';
+        btn.textContent = nowAcked ? '✓ รับทราบ' : 'รอรับทราบ';
+        btn.style.background = nowAcked ? 'var(--c-emerald-soft)' : 'var(--c-amber-soft)';
+        btn.style.color = nowAcked ? 'var(--c-emerald)' : 'var(--c-amber)';
+
+        const total = Number(card.dataset.total);
+        const acked = Number(card.dataset.acked) + (nowAcked ? 1 : -1);
+        card.dataset.acked = String(acked);
+        const badge = card.querySelector('.ack-summary');
+        const done = acked >= total;
+        badge.textContent = done ? `ครบ ${acked}/${total}` : `รับทราบ ${acked}/${total}`;
+        badge.style.background = done ? 'var(--c-emerald-soft)' : 'var(--c-amber-soft)';
+        badge.style.color = done ? 'var(--c-emerald)' : 'var(--c-amber)';
+      });
+    });
+  </script>
+</body>
+</html>
